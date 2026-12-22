@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>藪之中</title>
+<meta name="description" content="平安時代，一樁竹林命案。你是檢非違使，限三日結案。改編自芥川龍之介的中文文字遊戲。">
+<meta property="og:title" content="藪之中"><meta property="og:description" content="平安時代，一樁竹林命案。你是檢非違使，限三日結案。"><meta property="og:type" content="website"><meta property="og:locale" content="zh_TW">
+<meta name="theme-color" content="#12303f">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC&family=Noto+Serif+TC:wght@400;600;900&display=swap">
+<style>
+:root{color-scheme:light;--ai:#1d4560;--deep:#12303f;--pale:#c9dbe2;--paper:#f3f4ee;--ink:#18242b;--soft:#5b6a70;--shu:#cf3a1f}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--ai);color:#eef4f5;font:17px/1.85 "Noto Serif TC","Songti TC",serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.hand{font-family:"LXGW WenKai TC","Kaiti TC",serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#stage{position:relative;height:30vh;min-height:150px;overflow:hidden;background:#9fc0cc}
+#stage svg{width:100%;height:100%;display:block}
+#stage.off{display:none}#main{grid-row:2}#bar{grid-row:3}
+#top{position:absolute;inset:0 0 auto 0;display:flex;justify-content:space-between;align-items:flex-start;padding:10px 16px;color:var(--deep)}
+#where{font-weight:600;font-size:15px;line-height:1.4;background:var(--paper);padding:5px 12px}
+#openFile{background:var(--deep);color:#fff;padding:0 16px;font-size:15px}
+#main{overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth}
+#log{max-width:680px;margin:0 auto;padding:20px 20px 28px}
+#log p{margin:0 0 .9em}
+#log .n{color:var(--pale);font-size:16px}
+#log .q{margin:1.2em 0 .5em;padding-left:2em;font-weight:600;color:#fff}
+#log .q::before{content:"問　";color:var(--pale);font-weight:400;margin-left:-2em}
+#log .in{animation:in .5s both}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.sheet{background:var(--paper);color:var(--ink);padding:18px 20px;margin:6px 0 20px}
+.sheet h3{margin:0 0 6px;font-size:16px;font-weight:600}
+.sheet p{margin:0 0 .35em!important;line-height:1.7}
+.sheet summary{cursor:pointer;min-height:32px}.sheet details[open] summary{margin-bottom:8px}.sheet .r{color:var(--soft)}
+s{color:var(--soft);text-decoration-thickness:2px;margin-right:.3em}
+#bar{background:var(--deep);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+#bar>div{max-width:680px;margin:0 auto;display:grid;gap:8px}
+#bar button{width:100%;padding:8px 16px;text-align:left;line-height:1.45}
+#bar .ask{background:var(--paper);color:var(--ink)}
+#bar .ask:disabled{background:transparent;color:#8fa9b4;box-shadow:inset 0 0 0 1px #3d5f70;cursor:default}
+.clue small{display:block;color:#b92c13;font-size:13px;line-height:1.3}#bar .go{background:var(--ai);text-align:center;color:#fff;box-shadow:inset 0 0 0 1px #5f8799}
+#bar .solo{background:var(--paper);color:var(--ink);font-weight:600}
+#left{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--pale)}
+#left{min-height:44px}#left b{font-size:19px;color:#fff;font-weight:600}
+#left i{display:inline-block;width:10px;height:36px;margin-left:10px;background:#e2d3a0;border-top:7px solid #fff;vertical-align:middle;transform-origin:50% 100%}
+#left i.x{background:none;border:1px dashed #4d7081}
+#left i.snap{animation:snap .7s cubic-bezier(.3,0,.7,1) both}
+@keyframes snap{0%{background:#e2d3a0;border:0 solid;transform:none}25%{background:#ff6a4d;transform:rotate(-16deg) scale(1.25)}100%{background:#ff6a4d;transform:translateY(46px) rotate(75deg);opacity:0}}
+#bar{border-top:4px solid transparent;transition:border-color .4s,background .4s}
+#bar.one{border-color:var(--shu);background:#3b1a17}#bar.one #left b{color:#ff8469}#bar.one #left i:not(.x){background:#e8492b;border-color:#ffb5a3;animation:pulse 1.1s ease-in-out infinite}
+#bar.one .ask:not(:disabled){box-shadow:inset 6px 0 0 var(--shu)}#bar.one .go{background:#5a2a25;box-shadow:inset 0 0 0 1px #a4574a}
+@keyframes pulse{50%{transform:scaleY(1.14)}}
+#bar.hit>div{animation:nudge .32s}@keyframes nudge{25%{transform:translateX(-6px)}55%{transform:translateX(5px)}80%{transform:translateX(-2px)}}
+#app.thud{animation:thud .4s}@keyframes thud{20%{transform:translateY(7px)}50%{transform:translateY(-3px)}}
+#bar button:active:not(:disabled){transform:scale(.98)}
+.shu{color:#b92c13;font-weight:700;font-size:18px}.sheet .shu,#file .shu{margin-bottom:.5em!important}
+.sheet summary .shu{display:block;font-size:17px;margin:2px 0 0!important}
+.three p{display:grid;grid-template-columns:5em 1fr;gap:4px 12px;margin:0 0 .2em!important}
+.fin{background:var(--paper);color:var(--ink);padding:22px 20px;margin:6px 0 20px}.fin h2{margin:0 0 4px;font-size:30px;line-height:1.3;color:#b92c13;font-weight:900}
+.fin h3{font-size:15px;color:var(--soft);font-weight:600;margin:16px 0 2px}.fin p{margin:0 0 .15em!important;line-height:1.7}
+.slot{border:2px dashed #7f9fae;color:var(--pale);padding:12px 16px;min-height:52px}
+#tools{margin-left:auto;display:flex;gap:8px}#snd{background:var(--deep);color:#fff;width:48px;padding:0;display:grid;place-items:center}#snd svg{width:22px}#snd.off .on{display:none}#snd:not(.off) .no{display:none}
+/* title */
+#title{position:fixed;inset:0;z-index:5;background:#9fc0cc}
+#title svg{position:absolute;inset:0;width:100%;height:calc(100% - 96px)}
+#title h1{position:absolute;right:max(7vw,24px);top:7vh;margin:0;writing-mode:vertical-rl;font-weight:900;font-size:clamp(60px,17vw,104px);line-height:1.05;color:var(--deep);letter-spacing:.04em}
+#title .by{position:absolute;right:calc(max(7vw,24px) + clamp(74px,20vw,126px));top:8vh;writing-mode:vertical-rl;font-size:16px;color:var(--deep);line-height:1.9;margin:0}
+#title .act{position:absolute;left:0;right:0;bottom:0;padding:16px 20px calc(20px + env(safe-area-inset-bottom,0px));background:var(--deep)}
+#title .act div{max-width:680px;margin:auto;display:grid;gap:8px}
+#title .act button{background:var(--paper);color:var(--ink);font-weight:600;font-size:18px}
+#title .act button+button{background:none;color:#fff;font-weight:400;font-size:16px;box-shadow:inset 0 0 0 1px #5f8799}
+#title small{color:var(--pale);font-size:14px;line-height:1.6}
+[hidden]{display:none!important}
+/* overlay file */
+#file{position:fixed;inset:0;z-index:6;background:rgba(10,28,38,.72);display:flex;justify-content:center;align-items:flex-end}
+#file>div{background:var(--paper);color:var(--ink);width:min(720px,100%);max-height:86%;overflow:auto;padding:20px 22px 26px}
+#file h2{margin:0;font-size:22px;line-height:1.3}#file h3{font-size:16px;margin:18px 0 4px;border-bottom:1px solid #b9c4c4}
+#file p{margin:0 0 .3em;line-height:1.7}#file .hd{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#file .hd button{background:var(--ink);color:#fff;padding:0 18px;flex:none}
+.pre{color:var(--soft)}
+/* 自問 */
+.me{color:#fff;font-size:18px;line-height:1.95;margin-bottom:1.1em!important}
+/* judgement */
+.scr{overflow-x:auto;writing-mode:vertical-rl;width:100%;background:var(--paper);color:var(--ink);position:relative}
+.writ{writing-mode:vertical-rl;height:min(62vh,520px);padding:22px 26px;font-size:18px;line-height:1.95;position:relative;width:max-content;min-width:100%}
+.writ p{margin:0 0 0 .2em}.writ h3{font-size:18px;margin:0 .7em 0 .2em}.writ .t{font-size:24px;font-weight:600;margin-left:.4em}
+.writ h3{border:0!important}.writ .d{text-indent:2em}
+.seal{writing-mode:horizontal-tb;position:absolute;left:20px;bottom:22px;width:108px;height:108px;border:6px solid var(--shu);color:var(--shu);display:grid;grid-template-columns:1fr 1fr;place-items:center;font:900 38px/1 "Noto Serif TC",serif;direction:rtl;mix-blend-mode:multiply;transform:rotate(-3deg)}
+.seal.hit{animation:hit .35s cubic-bezier(.2,.9,.3,1) both}@keyframes hit{from{transform:scale(1.8) rotate(-3deg);opacity:0}}
+.res{margin-left:150px}
+#beat{height:100%;min-height:300px;display:grid;place-items:center;background:#0b161d;padding:24px}#beat p{font-size:clamp(32px,9vw,54px);line-height:1.5;font-weight:900;margin:0;opacity:0;animation:beat .5s cubic-bezier(.2,.9,.3,1) both}
+@keyframes beat{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:none}}
+#cred{position:relative;height:100%;overflow:hidden;background:#0b161d;text-align:center}#cred>div{position:absolute;inset:0 0 auto;will-change:transform}#cred h2{font-size:44px;margin:0 0 1.4em;font-weight:900}#cred h4{font-size:19px;margin:2.6em 0 .4em}#cred p{margin:0 0 1em;line-height:1.7}#cred b{display:block;font-weight:400;font-size:15px;color:var(--pale)}#cred .end{margin:4em 0;font-size:24px;font-weight:600}
+#cred.stop>div{opacity:.28;transition:opacity .3s}#cred .cut{position:absolute;left:0;right:0;top:66%;font-size:28px;font-weight:600;animation:in .4s both}
+#bar[hidden]{display:none}
+.seal.held{mix-blend-mode:normal;background:#9a6f4c;border-color:#6d4a30;color:#7c2413;box-shadow:0 34px 26px rgba(24,36,43,.38);transform:translateY(-46px) scale(-1.25,1.25) rotate(7deg);animation:held .45s both}@keyframes held{from{transform:translateY(-190px) scale(-1.7,1.7) rotate(14deg);opacity:0}}
+.old{margin:0 0 18px}.old summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--pale)}.old summary::before{content:"＋　"}.old[open] summary::before{content:"－　"}
+.cab small{color:var(--soft);font-size:14px;flex:none}
+/* cabinet */
+.cab{display:grid;gap:10px;margin:0 0 22px}
+.cab button{background:var(--paper);color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;text-align:left;line-height:1.5}
+.cab b{flex:none;border:3px solid var(--shu);color:var(--shu);padding:2px 6px;line-height:1.2;font-weight:900}
+.qs{columns:2 260px;column-gap:28px;margin:0 0 20px}.qs p{break-inside:avoid;margin:0 0 .3em!important}
+</style>
+<div id="app">
+ <header id="stage"><div id="pic"></div><div id="top"><span id="where"></span><div id="tools"><button id="snd" aria-label="聲音開關"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="on" d="M16 9q3 3 0 6M18.5 6.5q5 5.500 0 11"/><path class="no" d="M16 9l6 6M22 9l-6 6"/></svg></button><button id="openFile" class="hand">卷宗</button></div></div></header>
+ <main id="main"><div id="log" aria-live="polite"></div></main>
+ <footer id="bar"><div id="ctl"></div></footer>
+</div>
+<section id="title"><div id="tpic"></div><h1>藪之中</h1><p class="by">芥川龍之介　原作</p>
+ <div class="act"><div><button id="start">升堂</button><button id="cont" hidden>續審</button><small>試玩版，建議開聲音。含死亡、暴力與性暴力情節。<br>配樂取樣：FluidR3 GM（CC BY 3.0）。音效：Kenney（CC0）。</small></div></div></section>
+<section id="file" role="dialog" aria-label="卷宗" hidden><div class="hand"></div></section>
+<script>
+{
+const $=i=>document.getElementById(i), KEY='yabu2';
+/* ============ 劇本 ============ max＝可追問幾次；free＝不限；late＝全部玩完之後才能問的話 */
+const SC={
+wood:{name:'樵夫',where:'第一日　辰時',fig:'wood',sky:'dawn',go:'抬起頭來，說',max:2,
+ shu:'胸口一刀斃命。現場沒有兇器。',
+ intro:['檢非違使廳。日頭才爬上牆頭，石階上的露水還沒乾。','山科驛路旁，竹林，男屍一具。限三日結案。','庭前的白砂地上，跪著第一個人。他說完一段，我就挑一句來問。'],
+ seg:[
+ {t:['「是，發現那具屍首的，是小人。今早照常上山砍杉，就在山陰那片竹林裡頭。平常沒人去的地方。」','「人是仰面躺著的，穿淡藍的水干。血不流了。有一隻馬蠅叮在傷口上，小人走到跟前，牠也不飛。」'],
+  q:[{id:'w1a',q:'傷有幾處？',a:'「一處。胸口，很深。旁邊的竹葉都染黑了。」',f:'傷一處，胸口，深'},
+     {id:'w1b',q:'身上少了什麼？',a:'「太刀沒有。弓箭也沒有。腰上是空的。」',f:'太刀弓箭俱失'}]},
+ {t:['「四周的草跟竹葉，都踩得亂七八糟的。杉樹根旁還落著一把梳子，一條繩子。別的就沒有了。」'],
+  q:[{id:'w2a',q:'是打鬥踩出來的嗎？',a:'「小人不懂。看著像。」',f:'草木踐踏甚廣，似經打鬥'},
+     {id:'w2b',q:'繩子是什麼樣的？',a:'「就一條。散在那兒，沒綁著什麼。」',f:'繩索一條，散於杉樹根旁'}]}],
+ out:'樵夫磕了頭，退下。書記擱筆，把卷宗推過來。',
+ late:[{id:'w9',q:'打了二十三合的人，怎麼會只有一處傷？',a:'「小人也不明白。」他想了很久。「小人的爹跟人打架，回來的時候，一身都是傷。」'}]},
+guard:{name:'放免',where:'第一日　未時',fig:'guard',sky:'noon',go:'怎麼抓到的，說',max:2,
+ shu:'抓到盜賊多襄丸。死者的弓箭在他手上。',
+ intro:['第二個是放免，替我們廳裡抓人跑腿的差役。他帶了東西來。弓、箭、裝箭的黑漆箙，一樣一樣擺在蓆子旁邊。'],
+ seg:[
+ {t:['「小人昨天夜裡，在粟田口的石橋上拿住了多襄丸，有名的盜賊。他從馬上摔下來，躺在那裡哼哼唧唧。」','「這些都在他身上。皮卷的弓、黑漆的箙、鷹羽的箭十七支。有個旅法師在路上見過死者，他說死者佩著太刀，箙裡有二十多支箭，旁邊有個騎馬的女子。東西對得上，馬也對得上。」'],
+  q:[{id:'g1a',q:'他的刀上可有血？',a:'「這……」他看了看自己的手。「小人沒有留意。」',f:'多襄丸之刀有無血跡，不詳'},
+     {id:'g1b',q:'他怎麼解釋這些東西？',a:'「他沒有解釋。就是笑。」',f:'問弓箭來歷，多襄丸笑而不答'}]},
+ {t:['「這個多襄丸，是出了名的好色。去年秋天，鳥部寺後面的山上，有個來上香的婦人跟女童一起被殺，聽說也是他幹的。」'],
+  q:[{id:'g2a',q:'那兩個人是怎麼死的？',a:'「聽說都是一刀。」',f:'鳥部寺二人，各中一刀'},
+     {id:'g2b',q:'你看，人是他殺的嗎？',a:'「小人抓了這麼多年賊。」他笑了笑。「這還用問嗎。」',f:'放免以為多襄丸所殺'}]}],
+ out:'放免把弓箭留下，行了禮，退出去了。',
+ late:[{id:'g9a',q:'箭少了幾支，你可知道？',a:'「小人交上來的就是十七支。」他的臉慢慢紅了。「大人要是不信，小人……小人也沒有辦法。」'},
+       {id:'g9b',q:'多襄丸身上，可有傷？',a:'「手臂上有一道。他說是從馬上摔的。」他頓了一下。「摔馬，能摔出刀口來嗎？」'}]},
+mother:{name:'老嫗',where:'第一日　申時',fig:'old',sky:'dusk',go:'死者是妳什麼人，說',max:2,
+ shu:'死者是武弘。妻子真砂下落不明。',
+ intro:['今天最後一個，是位老婦人。走到蓆子前面，腿一軟就坐下了。'],
+ seg:[
+ {t:['「是，那是我女婿。若狹國府的侍，叫金澤武弘，二十六歲。性子很溫和，不會跟人結怨的。」','「女兒叫真砂，十九歲。性子剛烈，不輸男人。小小的瓜子臉，膚色有點黑，左眼角有一顆痣。」'],
+  q:[{id:'m1a',q:'怎麼個剛烈法？',a:'「小時候被鄰家的狗咬了，她沒有哭。她撿了石頭，追著那條狗跑了三條街。」',f:'真砂性剛烈'},
+     {id:'m1b',q:'夫妻平日可和睦？',a:'「和睦的。武弘待她好，一句重話也沒說過。」',f:'夫妻和睦，武弘從無重話'}]},
+ {t:['「女婿的事，我認了。可是我女兒到哪裡去了？求求大人，就是把草根翻過來，也要把她找出來。」','她哭了一陣。「人家說，巫女能請死人說話。我真是老糊塗了，連這種話都想信。」'],
+  q:[{id:'m2a',q:'她出門的時候，帶了什麼？',a:'「一把小刀。我塞進她懷裡的，她還嫌我囉唆。」',f:'真砂懷有小刀，老嫗所予'},
+     {id:'m2b',q:'武弘的武藝如何？',a:'「我一個老太婆哪裡懂。只聽人說，國府裡沒有人肯跟他比弓。」',f:'武弘善弓，國府無人肯與之比'}]}],
+ out:'兩個人把她扶了下去。走到門口，她又回頭看了我一眼。',
+ late:[{id:'m9a',q:'真砂說，人是她殺的。',a:'她搖頭，搖了很久。「她從小就是這樣。不管是誰做錯了事，她都說是自己。」'},
+       {id:'m9b',q:'武弘說，他是自盡。',a:'「那孩子連殺雞都要別過臉去。」她說。「家裡殺雞，都是真砂動手的。」'}]},
+taj:{name:'多襄丸',where:'第二日　午時',fig:'taj',sky:'noon',go:'（正要開口）',max:3,
+ shu:'多襄丸說：人是我殺的，用太刀。',
+ intro:['第二天。白砂地上換了一個人。紺色水干，雙手反縛，低著頭。','我還沒有開口。'],
+ seg:[
+ {h:0,t:['「殺那男人的是我。不過女的我沒殺。她上哪去了？那我也不知道。」','「慢著，再怎麼拷打，不知道的事就是說不出來。都到這一步了，我也不打算瞞什麼。」'],
+  q:[{id:'t1a',q:'她往哪個方向去了？',a:'「不是說了不知道嗎。竹子那麼密，一轉身就看不見人了。」他停了一下。「……我找過。」',f:'真砂去向不明。多襄丸稱曾尋之'},
+     {id:'t1b',q:'還沒拷問，你為何先認了？',a:'「反正這顆腦袋，遲早要掛到獄門前的樹上。」',f:'多襄丸未經拷問，自認殺人'}]},
+ {h:1,t:['他抬起頭。','「前天剛過午，我在路上遇見那對夫婦。一陣風過來，帷帽的垂絹掀了一角，我看見那女人的臉。就那麼一眼，又看不見了。」','「我當下就定了主意。就算殺了那男的，也要把她弄到手。」'],
+  q:[{id:'t2a',q:'那一眼，你看見什麼？',a:'「像個女菩薩。」他想了想，又搖頭。「大人沒看見。說了也是白說。」',f:'多襄丸見真砂之面，起意'},
+     {id:'t2b',q:'殺一個人，就這樣容易？',a:'「殺個人，沒你們想的那麼了不得。只不過我殺人用腰上的太刀。你們不用刀，用權，用錢，有時候一句體面話就夠了。血不流，人也活得好好的，可照樣是殺了人。」',f:'多襄丸以殺人為尋常事'}]},
+ {h:1,t:['「我騙他們說，山那頭挖出好些鏡子跟太刀，便宜賣。貪心這東西，可怕吧？不到半個時辰，就跟著我上山了。」','「到了杉樹底下，我冷不防把他按倒，綁在樹根上，嘴裡塞滿竹葉。再回頭去跟女的說，妳男人忽然發了病。」','「她一看見綁著的人，就從懷裡抽出小刀。那麼烈的女人，我這輩子沒見過。可我是多襄丸。太刀都不用拔，就把那把小刀打落了。後來的事，不必說了吧。」']},
+ {h:2,t:['他跪直了些。','「我本來沒想殺那男的。正要走，那女人忽然抓住我的袖子。哭著喊，要嘛你死，要嘛我丈夫死，總得死一個。在兩個男人面前出這種醜，比死還難受。」','「她說，誰活下來，她就跟誰。」'],
+  q:[{id:'t3a',q:'她是怎麼說的？',a:'「就這麼說的，一字不差。」他看著我。「那時候她的眼睛，火一樣的。大人沒看見。」',f:'真砂言：二人之中，須死其一'},
+     {id:'t3b',q:'你聽了，作何打算？',a:'「娶她。心裡就這一件事。不是大人想的那種下流念頭。真只圖那個，我早一腳踢開她跑了，刀上也不用沾血。」',f:'多襄丸欲娶真砂為妻'}]},
+ {h:3,t:['他挺起胸膛。繩子勒進紺色的袖子裡，他不在意。','「要殺，就不能用下作的法子。我解了他的繩子，叫他拿太刀來比。他臉都青了，拔了刀，一句話不說就撲過來。」','「結果不用我講。第二十三合，我的刀穿過他的胸口。二十三合，大人可要記牢。就憑這一點，我到現在還佩服他。」'],
+  q:[{id:'t4a',q:'二十三合，有誰看見？',a:'他笑出聲來。「竹子看見了。大人要不要傳它們上堂？」',f:'相鬥二十三合，無人證'},
+     {id:'t4b',q:'他的刀法如何？',a:'「跟我交手能撐過二十合的，天下只有他一個。」他笑了，又說一遍。「只有他一個。」',f:'武弘能接二十合以上'}]},
+ {h:2,t:['「他一倒，我提著帶血的刀回頭。女的不見了。杉林裡找了一圈，竹葉上什麼痕跡也沒有。」','「我拿了他的太刀弓箭，騎上她的馬就走。太刀嘛，進京以前就脫手了。」','「我的話說完了。要判，就判我極刑。」']}],
+ out:'他被帶下去的時候，背挺得很直。',
+ late:[{id:'t9a',q:'真砂說，人是她殺的。',a:'他笑了一聲，又停住。「她這麼說？」過了一會兒。「別信她。人是我殺的。」'},
+       {id:'t9b',q:'武弘說，他是自盡。',a:'「胡說。」他第一次沒有笑。「那我那二十三合，是跟誰打的？」'}]},
+monk:{name:'僧人',where:'第三日　辰時',fig:'monk',sky:'dawn',go:'從頭說',max:3,
+ shu:'僧人轉述，真砂說：人是我殺的，用小刀。',
+ intro:['「請、請大人不要生氣。」僧人擦了擦汗。「貧僧從頭說。她是說，那天盜賊得了手，望著被綁住的丈夫，笑了一陣，就走了。」'],
+ seg:[
+ {t:['「然後夫妻倆對看了一眼。」'],
+  q:[{id:'k1a',q:'是怎麼樣的一眼？',a:'「她說，不是生氣，也不是傷心。是看不起她。冷冷的。」他撥著念珠。「她講到這裡，抖得話都說不清楚。」',f:'武弘目中唯有輕蔑'},
+     {id:'k1b',q:'武弘說了什麼？',a:'「他嘴裡塞滿了竹葉，出不了聲。她說，丈夫的嘴唇在動，看得出是一個字，殺。」',f:'武弘無聲，唇形為「殺」'}]},
+ {t:['「她就撿起了地上的小刀。隔著那件淡藍的水干，刺了下去。」'],
+  q:[{id:'k2a',q:'她刺了幾下？',a:'「一下。她說刺完，自己也昏過去了。」',f:'真砂稱刺一刀，隨即昏絕'},
+     {id:'k2b',q:'她那時怎麼想？',a:'「她說，丈夫什麼都看見了，她不能留他一個人活著。她本來是要跟他一起死的。」',f:'真砂原欲與武弘同死'}]},
+ {t:['「醒過來的時候，太陽已經斜了，丈夫臉上照著一點夕陽，早就沒氣了。她解開繩子，一個人走了出來。」'],
+  q:[{id:'k3a',q:'她沒有提多襄丸的決鬥？',a:'「決鬥？」僧人愣住了。「什麼決鬥？」',f:'真砂未曾提及決鬥'},
+     {id:'k3b',q:'小刀呢？',a:'「貧僧也問過。她說是帶出來了。後來丟在哪裡，不記得了。」',f:'小刀，真砂稱攜出，遺於何處不記得'}]},
+ {t:['「後來她拿刀刺過喉嚨，也跳過山腳下的池子，都沒有死成。她說，像她這樣沒用的人，大概連觀音菩薩都不要了。」','「如今人還在寺裡，誰問話都不應了。」'],
+  q:[{id:'k4a',q:'她現在怎麼樣？',a:'「不吃，也不睡。就對著牆坐著。」',f:'真砂在清水寺，不食不眠'},
+     {id:'k4b',q:'你信她的話嗎？',a:'「貧僧聽了三十年懺悔。」他低下頭。「沒有聽過那樣的哭聲。」',f:'僧人信之'}]}],
+ out:'僧人合掌退下。走到門口，又低低唸了一聲佛號。',
+ late:[{id:'k9a',q:'她是用哪隻手拿刀的？',a:'「這……」他撥念珠的手停住了。「她先說右手，後來又說是左手。」'},
+       {id:'k9b',q:'多襄丸也說，人是他殺的。',a:'「阿彌陀佛。」他說。「躲這種罪的，貧僧見得多了。搶著認的，沒有見過。」'}]},
+miko:{name:'巫女',where:'第三日　亥時',fig:'miko',sky:'night',go:'……你再說一次',free:1,
+ shu:'武弘說：是我自盡，用小刀。',
+ intro:['堂上的燈滅了一盞。巫女低著頭，嘴唇幾乎沒有動。'],
+ seg:[
+ {h:0,t:['「盜賊辱了我妻，就坐在她旁邊，好言好語地勸。我綁在杉樹根上，說不出話，只能一次又一次對她使眼色。別信他，他說的都是假的。」','「可是她聽了，恍恍惚惚地抬起臉來。我從沒見過她那樣美。她說，那就隨你，帶我到哪裡都好。」'],
+  q:[{id:'x1a',q:'她是被逼的吧？',a:'巫女沒有停。那聲音接著說了下去。',f:'問真砂是否被迫。未答'},
+     {id:'x1b',q:'她真的這麼說？',a:'那聲音像是沒有聽見。',f:'問真砂是否真有此言。未答'}]},
+ {h:1,t:['「快走出竹林的時候，她的臉忽然白了，指著杉樹下的我說，請把那個人殺了。他活著，我就不能跟你走。她像發了狂，喊了好幾遍。」','「連盜賊都變了臉色。他一腳把她踢倒，轉過來問我，這女人你要怎麼辦，殺，還是饒了她？就憑這一句，他的罪，我可以不計較。」'],
+  q:[{id:'x2a',q:'你點頭了嗎？',a:'那聲音頓了一下。也許只是換氣。',f:'問武弘是否點頭。未答'},
+     {id:'x2b',q:'他對你動過刀嗎？',a:'巫女手裡的鈴輕輕響了一下。',f:'問盜賊是否動刀。未答'}]},
+ {h:2,t:['「妻叫了一聲，往竹林深處跑了。盜賊拿了我的太刀跟弓箭，把我的繩子割斷一處，也走了。」','「四下沒有聲音。不，還有人在哭。我一面解繩子一面聽。聽到後來，才知道哭的是我自己。」']},
+ {h:2,t:['「妻掉的那把小刀，在我面前發亮。我撿起來，一下刺進自己胸口。有腥的東西湧到嘴裡。一點也不痛，只是胸口漸漸冷了。」'],
+  q:[{id:'x3a',q:'說話的是你，還是巫女？',a:'巫女抬起頭，看了我一眼，又低下去。',f:'問言者為誰。未答'},
+     {id:'x3b',q:'你恨她嗎？',a:'沒有回答。她的手指動了動。',f:'問武弘是否怨恨其妻。未答'}]},
+ {h:0,t:['「竹梢上那一點日影，也慢慢不見了。這時候，有人輕手輕腳地走到我身邊。我想看是誰，可是四周已經暗了。」','「那隻看不見的手，把小刀從我胸口拔了出去。」'],
+  q:[{id:'x4a',q:'那是誰？',a:'沒有人回答。燈火晃了晃。',f:'問拔刀者為誰。未答'},
+     {id:'x4b',q:'那是女人的手嗎？',a:'堂上沒有一個人出聲。',f:'問拔刀者是否女子。未答'}]},
+ {h:0,t:['「血又湧到嘴裡來。我就這樣沉了下去，沉到黑暗裡，再也沒有浮上來。」']}],
+ out:'鈴又響了一聲。巫女伏在地上，說她什麼也不記得。',
+ late:[{id:'x9a',q:'真砂說，是她刺了你。',a:'鈴聲停了很久。「……她這麼說？」再問，就沒有聲音了。'},
+       {id:'x9b',q:'多襄丸說，他還了你刀，跟你打了二十三合。',a:'燈火暗了一下，又亮起來。沒有回答。'}]}
+};
+const Q={};for(const k in SC)[...SC[k].seg.flatMap(s=>s.q||[]),...SC[k].late].forEach(q=>Q[q.id]=q);
+const ORDER=['wood','guard','mother','taj','monk','miko'];
+const WHO={w:'多襄丸所殺',p:'真砂所殺',g:'武弘自盡',n:'不明'},CAUSE={w:'多襄丸以太刀殺之',p:'真砂以小刀殺之',g:'武弘以小刀自盡',n:'不明'};
+const HEAD='盜多襄丸，於山科驛路旁見金澤武弘之妻真砂，起意奪之。誘武弘入林，縛於杉下，既而凌辱其妻';
+/* 判詞：w1 是第一次結案時寫的，其餘是最後定案用的 */
+const FACT={w:[HEAD+'。','真砂不堪二人知其恥，求決生死。多襄丸遂解武弘之縛，還其太刀，與之相鬥。至二十三合，一刀貫其胸，武弘死。','杉下繩索，係鬥前所遺。'],
+ p:[HEAD+'，事畢而去。','真砂回視其夫，不堪其辱，遂拾墜地小刀，刺其夫胸。後屢求死，不得。','草木踐踏，係凌辱時所致。'],
+ g:[HEAD+'。','真砂許從多襄丸，且求殺其夫。多襄丸聞之變色，斷武弘之縛一處而去。武弘既解，拾墜地小刀，自刺其胸。','小刀下落不明，另案查察。']};
+const J={
+ w1:{v:'w',a:['盜多襄丸，起意奪金澤武弘之妻真砂，誘武弘入竹林，縛於杉下。既而解縛還刀，與之相鬥。至二十三合，一刀貫其胸，武弘死。'],h:'二、依據',b:['多襄丸自承殺人，供述詳盡，與現場相合。','死者弓箭，自多襄丸處起出。'],c:['多襄丸，殺人、劫奪、凌辱婦女，處死。','真砂，去向不明，續尋。']},
+ w2:{v:'w',a:FACT.w,h:'二、不採',b:['真砂之懺悔，出於僧人轉述，且小刀未獲。不採。'],c:['多襄丸，殺人、劫奪、凌辱婦女，處死。','真砂，現在清水寺，受辱之人，免究。']},
+ w:{v:'w',a:FACT.w,h:'二、不採',b:['真砂之懺悔，出於僧人轉述，且小刀未獲。不採。','武弘之言，出於巫女之口，非人所證。不採。'],c:['多襄丸，殺人、劫奪、凌辱婦女，處死。','真砂，受辱之人，免究。']},
+ p2:{v:'p',a:FACT.p,h:'二、不採',b:['多襄丸自陳相鬥二十三合。盜賊誇口，不足採信。'],c:['真砂，殺夫，緝拿，處死。','多襄丸，劫奪、凌辱婦女，遠流。']},
+ p:{v:'p',a:FACT.p,h:'二、不採',b:['多襄丸自陳相鬥二十三合。盜賊誇口，不足採信。','武弘之言，出於巫女之口，非人所證。不採。'],c:['真砂，殺夫，緝拿，處死。','多襄丸，劫奪、凌辱婦女，遠流。']},
+ g:{v:'g',a:FACT.g,h:'二、不採',b:['多襄丸自陳殺人。盜賊欲以殺人邀名，不足採信。','真砂之懺悔，出於僧人轉述。不採。'],c:['武弘，自盡。無殺人者。','真砂，求殺其夫，緝拿。','多襄丸，劫奪、凌辱婦女，遠流。']},
+ n:{v:'n',a:['山科驛路旁竹林，男屍一具，為金澤武弘。胸口有傷。','多襄丸、真砂、武弘，三人各稱出於己手。三說並陳，孰真不可斷，不明。'],h:'二、不採',b:['無。'],c:['多襄丸，劫奪、凌辱婦女，遠流。','餘俟查。']}};
+/* 四種收尾 */
+const END={
+ w:{who:'taj',at:'行刑那天，多襄丸從我面前走過。',t:['「二十三合。」他說。「大人記住了吧？」','他笑得很大聲。我從來沒有看過一個人，去死的時候那樣高興。'],me:['真砂的懺悔，我寫了兩個字，不採。武弘的話，也是。']},
+ p:{who:'old',at:'老嫗還等在門外。',t:['「大人，那我女兒呢？」'],me:['找到了。我說。']},
+ g:{who:'guard',at:'放免從牢裡出來，搖著頭。',t:['「多襄丸在裡頭喊冤呢。」','「小人當差這麼久，喊冤的聽多了。喊著說人是他殺的，倒是頭一回。」'],me:['我不知道該怎麼回他。']},
+ n:{who:'clerk',at:'書記看著那兩個字，看了很久。',t:['「小人抄了一輩子的判詞。」他說。「這樣寫的，還是第一份。」','「不明」兩個字的旁邊，蓋著紅紅的「確定」。'],me:['我叫他收起來，不要再看了。']}};
+
+/* ============ 狀態 ============ */
+let D={step:'',asked:[],done:[],late:[],ends:[]};
+try{D=Object.assign(D,JSON.parse(localStorage.getItem(KEY)))}catch{}
+const hot=window.claude?.hot;if(hot?.data?.asked)D=hot.data;hot?.snapshot?.(()=>D);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}};
+
+/* ============ 聲音與觸感 ============ */
+const FX=['ask','last','empty','open','page','close','stamp','doubt','leave','bell','shock'],buf={};let ac,out,bg,want='day',mute=false;
+try{mute=localStorage.getItem('yabu-mute')==='1'}catch{}
+const load=async k=>{if(!buf[k])buf[k]=fetch(`a/${k}.mp3`).then(x=>x.arrayBuffer()).then(b=>ac.decodeAudioData(b)).catch(()=>null);return buf[k]};
+function wake(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();out=ac.createGain();out.gain.value=mute?0:1;out.connect(ac.destination);FX.forEach(load);if(want)tune(want)}if(ac.state!=='running')ac.resume?.().catch(()=>{})}
+async function fx(k,g=.7){if(!ac||mute)return;const b=await load(k);if(!b)return;const s=ac.createBufferSource(),v=ac.createGain();s.buffer=b;v.gain.value=g;s.connect(v).connect(out);s.start()}
+async function tune(k){want=k;if(!ac||bg?.k===k)return;const old=bg,me=bg={k},b=await load(k);if(bg!==me)return;const t=ac.currentTime;if(old?.v){old.v.gain.setTargetAtTime(0,t,.8);old.s.stop(t+5)}
+ if(!b)return;const s=ac.createBufferSource(),v=ac.createGain();s.buffer=b;s.loop=true;v.gain.setValueAtTime(0,t);v.gain.setTargetAtTime(.55,t,1.5);s.connect(v).connect(out);s.start();Object.assign(me,{s,v})}
+/* 音樂硬生生停掉 */
+function hush(){want='';const o=bg;bg=null;if(o?.v){o.v.gain.cancelScheduledValues(ac.currentTime);o.v.gain.setTargetAtTime(0,ac.currentTime,.03);o.s.stop(ac.currentTime+1)}}
+const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
+const kick=(id,c)=>{const e=$(id);e.classList.remove(c);e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),500)};
+addEventListener('click',wake,true);
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
+$('snd').classList.toggle('off',mute);$('snd').onclick=()=>{mute=!mute;$('snd').classList.toggle('off',mute);if(out)out.gain.setTargetAtTime(mute?0:1,ac.currentTime,.1);try{localStorage.setItem('yabu-mute',mute?'1':'0')}catch{}};
+
+/* ============ 畫面 ============ */
+const SKY={dawn:['#7fa6b8','#e9d9cf'],noon:['#6da3bd','#cfe3e8'],dusk:['#33566d','#d99a83'],night:['#0d2230','#24485d']};
+function person(k,h){
+ const up=[42,16,6,0][h],c={taj:['#22304f','#141d33','#2f4170'],old:['#6d6a7c','#504d5f','#87849a'],guard:['#8c3a2c','#66271d','#a85445'],monk:['#3c4347','#272d31','#596166'],clerk:['#33524b','#223a35','#46695f'],priest:['#a9803f','#7e5d2b','#c79f5d'],miko:['#e4e8e6','#b4c2c5','#ffffff']}[k]||['#8a7a5d','#665a43','#a39271'];
+ const hy=70+up;return `<g transform="translate(180 0)"><ellipse cx="6" cy="176" rx="66" ry="7" fill="#7f97a0" opacity=".55"/>
+ <path d="M-34 ${hy+30}Q-40 ${hy+24} -14 ${hy+19}L14 ${hy+19}Q40 ${hy+24} 34 ${hy+30}L46 158Q62 160 60 174L-60 174Q-62 160 -46 158Z" fill="${c[0]}"/>
+ <path d="M4 ${hy+19}L14 ${hy+19}Q40 ${hy+24} 34 ${hy+30}L46 158Q62 160 60 174L10 174Z" fill="${c[1]}"/>
+ <path d="M-34 ${hy+30}Q-40 ${hy+24} -14 ${hy+19}L-9 ${hy+19}Q-30 ${hy+26} -40 150L-46 158Z" fill="${c[2]}"/>
+ <path d="M-9 ${hy+18}L0 ${hy+36}L9 ${hy+18}Z" fill="${k==='miko'?'#c23a22':'#eef1ea'}"/>
+ ${k==='monk'?`<path d="M-30 ${hy+27}L22 158L42 158L-12 ${hy+20}Z" fill="#c98a2e"/>`:k==='miko'?`<path d="M-44 146L44 146Q62 160 60 174L-60 174Q-62 160 -44 146Z" fill="#b9321c"/><path d="M6 146L44 146Q62 160 60 174L12 174Z" fill="#8e2413"/>`:''}${k==='priest'||k==='monk'?`<path d="M-15 ${hy+22}Q0 ${hy+62} 15 ${hy+22}" fill="none" stroke="#4c2d1c" stroke-width="4" stroke-dasharray="4 2"/>`:''}
+ ${k==='taj'?`<path d="M-37 ${hy+44}L37 ${hy+48}M-38 ${hy+56}L39 ${hy+60}" stroke="#d8c79c" stroke-width="4"/>`:`<path d="M-22 150Q0 142 22 150L16 162Q0 156 -16 162Z" fill="#c79b78"/>`}
+ <g transform="translate(0 ${hy}) rotate(${h===3&&k==='taj'?-5:0}) translate(0 ${h===0?9:0})"><rect x="-6" y="10" width="12" height="13" fill="#a97955"/>
+ <ellipse rx="16" ry="19" fill="#c89a76"/><path d="M3 -19Q17 -16 16 2Q13 17 2 19Q10 4 3 -19" fill="#a97955"/>
+ ${k==='taj'?'<path d="M-18 2Q-22 -22 0 -24Q22 -22 18 2Q14 -8 8 -11Q-6 -8 -13 -9Q-16 -4 -18 2" fill="#15171c"/><path d="M-5 -23L-11 -37L1 -30L8 -39L7 -22Z" fill="#15171c"/><path d="M-10 12Q0 20 10 12L8 18Q0 23 -8 18Z" fill="#2a2523"/>':({monk:'',priest:'<path d="M-15 -9Q-12 -20 0 -20Q12 -20 15 -9Q0 -15 -15 -9" fill="#6d5a49"/>',miko:'<path d="M-17 6L-21 62L-11 60L-11 -8Q0 -15 11 -8L11 60L21 62L17 6Q21 -23 0 -23Q-21 -23 -17 6" fill="#15171c"/><path d="M-13 -11H13" stroke="#c23a22" stroke-width="3"/>',old:'<path d="M-18 6Q-22 -22 0 -22Q22 -22 18 6Q15 -8 4 -14Q-12 -10 -18 6" fill="#d5d8da"/>',guard:'<path d="M-17 -4Q-15 -21 0 -21Q15 -21 17 -4Q0 -10 -17 -4" fill="#15171c"/><path d="M-9 -17L-5 -34Q4 -37 10 -31L10 -17Z" fill="#15171c"/>',clerk:'<path d="M-17 -4Q-15 -21 0 -21Q15 -21 17 -4Q0 -10 -17 -4" fill="#15171c"/><path d="M-10 -17L-6 -46Q4 -51 12 -44L12 -17Z" fill="#15171c"/>'}[k]??'<path d="M-17 -5Q-14 -22 0 -22Q14 -22 17 -5Q0 -11 -17 -5" fill="#dfe5e1"/><path d="M16 -8L25 -3L19 2Z" fill="#dfe5e1"/>')}
+ ${h===0||k==='miko'&&h<2?'<path d="M-10 5h7M4 5h7" stroke="#2a2523" stroke-width="2"/>':'<path d="M-10 1h7M4 1h7" stroke="#2a2523" stroke-width="2.4"/><circle cx="-6" cy="2" r="1.8" fill="#2a2523"/><circle cx="7" cy="2" r="1.8" fill="#2a2523"/>'}
+ ${h===3?'<path d="M-6 9Q0 17 7 8Z" fill="#fff" stroke="#5b2a20"/>':'<path d="M-4 11h8" stroke="#5b2a20" stroke-width="1.8"/>'}</g></g>`}
+const walker=k=>`<g transform="translate(-72 ${k==='clerk'?-26:-46}) scale(1.4)">${person(k,2)}</g>`;
+function court(sky,inner,tall,bare){const s=SKY[sky],nt=sky==='night',sand=nt?'#5d7a88':'#e6ebe6',id='g'+sky;
+ return `<svg viewBox="${tall?'90 -330 180 550':'0 0 360 220'}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${s[0]}"/><stop offset="1" stop-color="${s[1]}"/></linearGradient></defs>
+ <rect x="-800" y="-400" width="2000" height="520" fill="url(#${id})"/>${tall?'<circle cx="128" cy="-6" r="19" fill="#f6efe6"/><path d="M60 62Q110 -8 170 30Q220 -12 300 56V100H60Z" fill="#6f96a6"/>':''}
+ <rect x="-800" y="72" width="2000" height="50" fill="${nt?'#36566a':'#f3f4ee'}"/><path d="${Array.from({length:9},(_,i)=>`M-800 ${82+i*4.4}h0`).join('')}"/><rect x="-800" y="104" width="2000" height="18" fill="${nt?'#27465a':'#b8c8c9'}"/>
+ <path d="M-800 74L-800 64L1200 64L1200 74Z" fill="#12303f"/><path d="M-800 64L-790 55L1190 55L1200 64Z" fill="#234c62"/>${Array.from({length:60},(_,i)=>`<circle cx="${-300+i*17}" cy="69" r="4" fill="#3d6a80"/>`).join('')}
+ <rect x="-800" y="120" width="2000" height="140" fill="${sand}"/>${[132,141,152,165,180].map((y,i)=>`<path d="M-800 ${y}H1200" stroke="${nt?'#4c6877':'#c6d2d0'}" stroke-width="${1+i*.35}"/>`).join('')}
+ ${bare?'':`<path d="M104 166H256L276 188H84Z" fill="${nt?'#8d9a83':'#c3bf95'}"/><path d="M84 188H276V192H84Z" fill="${nt?'#5f6b58':'#8f8b62'}"/><path d="M112 166L94 188M248 166L266 188" stroke="#1d4560" stroke-width="5"/>`}
+ ${inner}
+ <rect x="-800" y="203" width="2000" height="30" fill="#4c3a30"/><rect x="-800" y="203" width="2000" height="4" fill="#8a6c57"/>
+ ${tall||bare?'':`<g transform="translate(38 0)"><path d="M-34 222Q-36 176 -12 168L16 168Q38 178 40 222Z" fill="#33524b"/><path d="M6 168L16 168Q38 178 40 222H14Z" fill="#223a35"/><ellipse cx="3" cy="152" rx="13" ry="15" fill="#c89a76"/><path d="M-12 150Q-14 134 2 134Q18 134 17 148Q8 142 -12 150" fill="#15171c"/><path d="M-9 138L-4 108Q6 102 13 110L14 138Z" fill="#15171c"/><path d="M36 196L56 200" stroke="#33524b" stroke-width="12" stroke-linecap="round"/><path d="M58 206L66 180" stroke="#d9c79a" stroke-width="3"/><path d="M48 208H108L112 216H46Z" fill="#f3f4ee"/></g>`}</svg>`}
+const paperOnMat='<path d="M156 170H206L212 182H150Z" fill="#fff"/><path d="M166 173h30M164 176h34M163 179h36" stroke="#5b6a70"/><path d="M226 152h12l4 28h-20z" fill="#f4d9a0"/><rect x="220" y="178" width="24" height="4" fill="#12303f"/>';
+function stage(where,sky,inner,bare){if(sky)tune(sky==='night'||sky==='dusk'?'night':'day');$('bar').classList.remove('one');$('stage').classList.toggle('off',!sky);if(sky){$('pic').style.height='100%';$('pic').innerHTML=court(sky,inner,0,bare);$('where').textContent=where;$('where').hidden=!where;$('openFile').hidden=!D.done.length&&D.step!=='wood'||!!D.full}}
+const log=$('log');
+function add(h,c=''){const e=document.createElement('div');e.className='in';e.innerHTML=h;if(c)e.firstElementChild.className=c;log.append(e);return e}
+function clear(){log.innerHTML='';log.style.cssText='';$('main').scrollTop=0}
+const para=t=>`<p class="${/^「/.test(t)?'':'n'}">${t}</p>`;
+function to(e){requestAnimationFrame(()=>{const m=$('main');m.scrollTo({top:e.offsetTop-m.offsetTop-14})})}
+function ctl(h){$('ctl').innerHTML=h;}
+function solo(t,f){ctl(`<button class="solo" style="text-align:center">${t}</button>`);$('ctl').firstChild.onclick=()=>{fx('page',.35);buzz(8);f()}}
+
+/* ============ 卷宗 ============ */
+const kept=sc=>SC[sc].seg.flatMap(s=>s.q||[]).filter(q=>D.asked.includes(q.id));
+const sheet=sc=>`<h3>${SC[sc].name}</h3><p class="shu">${SC[sc].shu}</p>${kept(sc).map(q=>`<p>${q.f}</p>`).join('')}`;
+function fileHTML(){const done=ORDER.filter(k=>D.done.includes(k));
+ return `<div class="hd"><h2>山科竹林男屍一案</h2><button id="closeFile">闔上</button></div>${done.length?done.map(sheet).join(''):'<p class="pre">尚無所錄。</p>'}`}
+$('openFile').onclick=()=>{fx('page',.6);showFile(fileHTML())};
+function showFile(h){$('file').hidden=false;$('file').firstElementChild.innerHTML=h;$('file').firstElementChild.scrollTop=0;$('closeFile').onclick=()=>{fx('close',.5);$('file').hidden=true};$('closeFile').focus()}
+$('file').onclick=e=>{if(e.target===$('file'))$('file').hidden=true};
+addEventListener('keydown',e=>{if(e.key==='Escape')$('file').hidden=true});
+
+/* ============ 小工具 ============ */
+const me=t=>`<p class="me">${t}</p>`;
+const tell=(...x)=>{let f;x.filter(Boolean).forEach(t=>{const e=add(t[0]==='>'?me(t.slice(1)):para(t));f=f||e});to(f);return f}; /* 開頭是 > 的是我心裡的話 */
+const center=(t,id,c='solo')=>`<button class="${c}" style="text-align:center" id="${id}">${t}</button>`;
+const CN=['零','一次','兩次','三次'];
+const step=(k,f)=>{D.step=k;save();STEPS[k]()};
+/* 整個畫面只剩一句話 */
+function beat(lines,btn,next){stage('',null);clear();hush();log.style.cssText='max-width:none;padding:0;height:100%';
+ log.innerHTML=`<div id="beat"><div>${lines.map((t,i)=>`<p style="animation-delay:${.35+i*1.1}s">${t}</p>`).join('')}</div></div>`;ctl('');fx('shock',1);buzz([120,80,200]);kick('app','thud');
+ setTimeout(()=>solo(btn,next),900+lines.length*1000)}
+
+/* ============ 勘問 ============ */
+function scene(sc,after){const S=SC[sc];clear();fx('open',.6);
+ const draw=h=>stage(S.where+'　'+S.name,S.sky,person(S.fig,h));draw(S.seg[0].h??(sc==='mother'?0:1));
+ D.asked=D.asked.filter(i=>!kept(sc).some(q=>q.id===i));save();
+ S.intro.forEach(t=>add(para(t)));let i=-1,left=S.max||3;
+ const next=()=>{i++;if(i>=S.seg.length)return end();const s=S.seg[i];if(s.h!=null)draw(s.h);tell(...s.t);if(!s.q)return solo('說下去',next);pick(s,null)};
+ const pick=(s,done,cut)=>{const m=S.max;if(S.free)left=3;const off=S.free?0:done||!left;$('bar').classList.toggle('one',!S.free&&left===1);
+  ctl((S.free?'<div id="left"><b>死者說話，不限問幾次</b></div>':`<div id="left"><b role="status">${left===m?`可追問${CN[m]}，每段挑一句`:left===1?'只剩最後一問':left?`還能問${CN[left]}`:'問完了'}</b><span aria-hidden="true">${Array.from({length:m},(_,x)=>`<i class="${x<left?'':cut&&x===left?'x snap':'x'}"></i>`).join('')}</span></div>`)+
+  s.q.map(q=>`<button class="ask" data-id="${q.id}" ${off||D.asked.includes(q.id)?'disabled':''}>${q.q}</button>`).join('')+'<button class="go">說下去</button>');
+  $('ctl').querySelectorAll('.ask').forEach(b=>b.onclick=()=>{const q=Q[b.dataset.id];left--;D.asked.push(q.id);save();const e=add(`<p>${q.q}</p>`,'q');add(`<p>${q.a}</p>`);to(e);pick(s,q.id,1);kick('bar','hit');
+   const z=S.free?2:left;fx(z===1?'last':z?'ask':'empty',z===1?.8:.6);buzz(z===1?[45,60,45]:z?30:[90])});
+  $('ctl').querySelector('.go').onclick=()=>{fx('page',.25);buzz(8);next()}};
+ const end=()=>{$('bar').classList.remove('one');if(!D.done.includes(sc))D.done.push(sc);save();const e=add(para(S.out));add(`<div class="sheet hand">${sheet(sc)}</div>`);to(e);after()};
+ solo(S.go,next)}
+const call=(sc,label,nx)=>()=>scene(sc,()=>solo(label,()=>step(nx)));
+
+/* ============ 判詞 ============ */
+const writHTML=(k,seal)=>{const j=J[k],d=t=>`<p class="d">${t}</p>`;return `<div class="scr"><div class="writ hand"><p class="t">檢非違使廳　判</p><p>山科竹林男屍一案</p><p class="shu">死因　${CAUSE[j.v]}</p><h3>一、認定</h3>${j.a.map(d).join('')}<h3>${j.h}</h3>${j.b.map(d).join('')}<h3>三、處分</h3>${j.c.map(d).join('')}${d('箭十七支，附卷。')}<p class="d res">案結。</p><span class="seal" ${seal?'':'hidden'}><span>檢</span><span>確</span><span>非</span><span>定</span></span></div></div>`};
+function writ(k,press){stage('',null);clear();log.style.cssText='max-width:860px;padding-top:24px';const e=add(writHTML(k)),tip=add('<p class="n">判詞由右往左讀，往旁邊滑可以看到處分。</p>'),s=e.querySelector('.seal'),scr=e.querySelector('.scr');
+ solo('用印',()=>{tip.hidden=true;scr.style.scrollBehavior='auto';scr.scrollLeft=-scr.scrollWidth;press(s)})}
+const stamp=s=>{s.hidden=false;s.classList.add('hit');fx('stamp',1);buzz([90]);kick('app','thud')};
+const card=k=>`<div class="fin hand"><h3>武弘之死</h3><h2>${CAUSE[J[k].v]}</h2><h3>他們的下場</h3>${J[k].c.map(t=>`<p>${t}</p>`).join('')}</div>`;
+
+/* ============ 片尾 ============ */
+const CRED=k=>`<div id="cred"><div><h2>藪之中</h2><p><b>原作</b>芥川龍之介</p><p><b>配樂取樣</b>FluidR3 GM</p><p><b>音效</b>Kenney</p><h4>山科竹林男屍一案</h4><p>${CAUSE[J[k].v]}</p>${k==='w1'?'<p class="end">感謝遊玩</p>':'<p style="margin-top:3em">直到今天，日本人還把真相不明的事，<br>叫做「藪之中」。</p><p class="end">感謝遊玩</p>'}</div></div>`;
+function roll(k,done){stage('',null);tune('day');clear();log.style.cssText='max-width:none;padding:0;height:100%';log.innerHTML=CRED(k);ctl('');$('bar').hidden=true;
+ const box=$('cred').firstChild,H=$('cred').clientHeight,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,goal=box.querySelector('.end').offsetTop-H*.42;let t0;
+ const from=-H*.62,dur=calm?0:(goal-from)/(k==='w1'?115:58)*1000;
+ const fr=t=>{if(!box.isConnected)return;t0??=t;const p=dur?Math.min(1,(t-t0)/dur):1;box.style.transform=`translateY(${-(from+(goal-from)*p)}px)`;p<1?requestAnimationFrame(fr):setTimeout(()=>{$('bar').hidden=false;done()},calm?2600:k==='w1'?150:900)};requestAnimationFrame(fr)}
+
+/* ============ 流程 ============ */
+const drafts=()=>['w',D.v2,'g'];
+const STEPS={
+ wood:call('wood','傳放免','guard'),guard:call('guard','傳老嫗','mother'),mother:call('mother','明日再審','taj'),taj:call('taj','退堂，寫判詞','judge1'),
+ judge1(){clear();stage('第二日　酉時','dusk',paperOnMat);
+  tell('多襄丸認了。比期限早了一天。書記磨好墨，把空白的判詞放在我面前。','>草跟竹葉踩亂了一大片，是打過的樣子。',D.asked.includes('w1a')?'>胸口一刀，很深。就是第二十三合的那一刀。':D.asked.includes('g2a')?'>鳥部寺那兩個人，也是一刀。':'','>武弘的弓箭，在多襄丸手上。真砂的馬，也是他騎走的。','>每一樣都對得上。');
+  const ok=()=>solo('定多襄丸的罪',()=>step('writ1'));
+  ctl(center('定多襄丸的罪','ok')+center('再看一遍卷宗','hm','go'));$('ok').onclick=()=>{fx('page',.35);step('writ1')};$('hm').onclick=()=>{fx('page',.35);tell('>真砂還沒有找到。箭也少了幾支。','>這些可以慢慢查。殺人的人，自己都認了。');ok()}},
+ writ1(){writ('w1',s=>{stamp(s);solo('歸檔',()=>step('close1'))})},
+ close1(){clear();stage('結案','dusk',paperOnMat);add(card('w1'));solo('退堂',()=>{fx('leave',.8);clear();stage('退堂之後','dusk',walker('old'),1);tell('老嫗還跪在門外。','「大人，那我女兒呢？」','>還在找。我說。');solo('回家',()=>step('cred1'))})},
+ cred1(){roll('w1',()=>{hush();fx('empty',1);buzz([60]);$('cred').classList.add('stop');setTimeout(()=>{$('cred').insertAdjacentHTML('beforeend','<p class="cut">「大人。」</p>');solo('……什麼事？',()=>step('visit'))},1200)})},
+ visit(){D.broke=1;save();clear();stage('第三日　辰時','dawn',person('monk',1));fx('open',.6);
+  tell('天剛亮。書記站在門口，臉色不太好。','「清水寺的僧人求見。說是跟竹林那件案子有關。」','僧人還沒坐穩就開了口。','「說起敝寺，那可是坂上田村麻呂大將軍發的願。本尊是十一面千手觀音，靈驗得很。前年有個賣油的，求了七天七夜，結果——」');
+  solo('長話短說',()=>{tell('「是，是。出事那天夜裡，有個女子到寺裡來，在觀音菩薩面前哭了一夜。左眼角，有一顆痣。」','>真砂。她還活著。','「她說，」僧人嚥了口口水，「她說……」');solo('說什麼？',()=>beat(['「她的丈夫，','是她殺的。」'],'……什麼？',()=>step('monk')))})},
+ monk:call('monk','把判詞拿過來','judge2'),
+ judge2(){clear();stage('第三日　戌時','night',paperOnMat);
+  tell('昨天那份判詞，「確定」兩個字還是紅的。','>傷只有一處。打了二十三合，不該只有一處。','>小刀刺一下，就是一處。這樣就說得通了。',D.asked.includes('t4a')?'>二十三合，有誰看見？我問過他。他說，竹子看見了。':'>二十三合，除了多襄丸自己，沒有一個人看見。','>他要被處死了。是我蓋的印。');
+  ctl(center('改判：真砂所殺','p')+center('維持原判：多襄丸所殺','w','go'));
+  $('p').onclick=()=>{fx('page',.35);D.v2='p';tell('>還來得及。多襄丸還沒有行刑。');solo('重寫判詞',()=>step('writ2'))};
+  $('w').onclick=()=>{fx('page',.35);D.v2='w';tell('>說得通，不等於就是真的。小刀沒有找到，她連問話都不應。','>一個傷心過度的女人，什麼話都說得出來。','我叫書記重寫一份，把真砂的懺悔也寫進去。不採。');solo('重寫判詞',()=>step('writ2'))}},
+ writ2(){writ(D.v2==='p'?'p2':'w2',s=>{s.hidden=false;s.classList.add('held');hush();ctl('');setTimeout(()=>{fx('bell',1);buzz([40,60,40,60,40])},900);
+  setTimeout(()=>{log.style.cssText+=';padding-bottom:40px';tell('鈴聲。','印還在我手裡，沒有蓋下去。');solo('誰在搖鈴？',()=>step('bell'))},2300)})},
+ bell(){clear();stage('第三日　亥時','night',person('miko',0));hush();
+  tell('天不知道什麼時候黑了。','老嫗跪在堂下，旁邊坐著一個巫女。是她自己花錢請來的。','>我還沒有告訴她，真砂找到了。','「大人，就讓武弘自己說吧。」老嫗說。「是誰害了他，他自己一定知道。」','鈴聲停了。巫女開了口，是男人的聲音。');
+  solo('你是誰？',()=>{tell('「金澤武弘。」');solo('是誰殺了你？',()=>beat(['「沒有人殺我。','是我自己。」'],'……',()=>step('miko')))})},
+ miko:call('miko','天快亮了','judge3'),
+ judge3(){clear();stage('第三日　天將亮','night',paperOnMat);const p=D.v2==='p';
+  tell('老嫗沒有說話。她是被人扶出去的。','>傷只有一處。小刀不見了。繩子散在樹根旁邊。','>這樣，也說得通。',p?'>多襄丸說的時候，我信了。真砂說的時候，我也信了。':'>多襄丸說的時候，我信了。真砂說的時候，我沒有聽進去。');
+  solo('……',()=>{tell('期限到了。書記把三份判詞並排放在我面前。',p?'兩份是我要他寫的。第三份，他聽完巫女的話，自己先寫好了。':'一份是我要他寫的。另外兩份，他聽完口供，自己先寫好了。');
+   add(`<div class="cab hand">${['w','p','g'].map(v=>`<button data-k="${v==='w'?(p?'w1':'w2'):v==='p'&&p?'p2':v}"><span>${WHO[v]}</span><small>看全文</small></button>`).join('')}</div>`);log.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{fx('page',.5);showFile(`<div class="hd"><h2>判詞</h2><button id="closeFile">闔上</button></div><br>${writHTML(b.dataset.k,b.dataset.k==='w1')}`)});
+   to(log.lastElementChild.previousElementSibling);
+   ctl('<div id="left"><b>「大人。這一卷，要照哪一份寫？」</b></div>'+['w','p','g'].map(v=>`<button class="ask" data-v="${v}">${WHO[v]}</button>`).join('')+'<button class="ask" data-v="n">都不用，寫「不明」</button>');
+   $('ctl').querySelectorAll('button').forEach(b=>b.onclick=()=>{fx('ask',.6);buzz(30);D.end=b.dataset.v;step('writ3')})})},
+ writ3(){writ(D.end,s=>{stamp(s);solo('歸檔',()=>step('close3'))})},
+ close3(){clear();const E=END[D.end];stage(D.end==='n'?'結案':'結案之後','dusk',walker(E.who),1);tell(D.full?'>要是那天，我寫的是這一份。':'',E.at,...E.t);
+  solo('……',()=>{tell(...E.me.map(t=>'>'+t));solo('退堂',()=>{fx('leave',.8);step('cred3')})})},
+ cred3(){roll(D.end,()=>{if(!D.ends.includes(D.end))D.ends.push(D.end);D.full=1;save();ctl(center('拿他們的話去對質','re')+center('回封面','hm','go'));$('re').onclick=()=>{fx('page',.35);step('shelf')};$('hm').onclick=()=>{D.step='shelf';save();home()}})},
+ /* 玩完之後：重聽任何一個人，問當時想不到要問的話 */
+ shelf(){clear();stage('卷宗室','dusk',paperOnMat);tell('案子結了。人都還在。',ORDER.some(k=>SC[k].late.some(q=>!D.late.includes(q.id)))?'>有幾句話，當時沒有想到要問。':'>該問的，都問過了。');
+  add(`<div class="cab hand">${ORDER.map(k=>`<button data-s="${k}"><span>${SC[k].name}</span><small>${SC[k].late.some(q=>!D.late.includes(q.id))?'有話想問':'都問過了'}</small></button>`).join('')}</div>`);
+  log.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{fx('page',.35);again(b.dataset.s)});
+  ctl(center('換一份判詞','other')+center('回封面','hm','go'));$('other').onclick=()=>{fx('page',.35);step('judge4')};$('hm').onclick=home},
+ judge4(){clear();stage('卷宗室','night',paperOnMat);tell('三份判詞都還在。','「大人，」書記說，「這一回，照哪一份？」');
+  ctl(['w','p','g','n'].map(v=>`<button class="ask" data-v="${v}">${WHO[v]}${D.ends.includes(v)?'（寫過）':''}</button>`).join('')+center('算了','no','go'));
+  $('ctl').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{fx('ask',.6);D.end=b.dataset.v;step('writ3')});$('no').onclick=()=>step('shelf')}
+};
+function again(sc){const S=SC[sc];clear();fx('open',.6);stage(S.name,S.sky,person(S.fig,S.fig==='taj'?1:S.fig==='miko'?0:1));
+ add(`<div class="sheet hand"><h3>${S.name}</h3><p class="shu">${S.shu}</p></div>`);add(`<details class="old"><summary>再聽一次當時的供詞</summary>${S.seg.map(s=>s.t.map(para).join('')+(s.q||[]).filter(q=>D.asked.includes(q.id)).map(q=>`<p class="q">${q.q}</p><p>${q.a}</p>`).join('')).join('')}</details>`);
+ const show=()=>{const rest=S.seg.flatMap(s=>s.q||[]).filter(q=>!D.asked.includes(q.id));
+  ctl(S.late.map(q=>`<button class="ask" data-id="${q.id}" ${seen.has(q.id)?'disabled':''}>${q.q}</button>`).join('')+(rest.length?'<button class="go" id="more">把當時沒問的，也問一遍</button>':'')+center('回卷宗室','bk','go'));
+  $('ctl').querySelectorAll('.ask').forEach(b=>b.onclick=()=>{const q=Q[b.dataset.id];seen.add(q.id);if(!D.late.includes(q.id))D.late.push(q.id);save();fx('ask',.6);buzz(30);const e=add(`<p>${q.q}</p>`,'q');add(`<p>${q.a}</p>`);to(e);show()});
+  if($('more'))$('more').onclick=()=>{let f;rest.forEach(q=>{D.asked.push(q.id);const e=add(`<p>${q.q}</p>`,'q');f=f||e;add(`<p>${q.a}</p>`)});save();fx('ask',.6);to(f);show()};
+  $('bk').onclick=()=>{fx('page',.35);step('shelf')}};const seen=new Set();show()}
+
+/* ============ 封面 ============ */
+function fresh(keep){D={step:'',asked:[],done:[],late:[],ends:[],on:1};save()}
+function home(){stage('',null);tune('day');$('title').hidden=false;const go=!!D.step;$('cont').hidden=!go;$('cont').textContent=D.full?'卷宗室':'續審';$('start').textContent=D.full?'從頭再審':'升堂';delete $('start').dataset.y}
+$('tpic').innerHTML=court('dawn','',1);
+$('start').onclick=e=>{const b=$('start');if(D.step&&!b.dataset.y){b.dataset.y=1;b.textContent='目前的進度會消失。再按一次';return}fresh();$('title').hidden=true;step('wood')};
+$('cont').onclick=()=>{$('title').hidden=true;step(STEPS[D.step]?D.step:'wood')};
+home();
+}
+</script></body></html>
