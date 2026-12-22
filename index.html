@@ -3,7 +3,7 @@
 <title>藪之中</title>
 <meta name="description" content="平安時代，一樁竹林命案。你是檢非違使，限三日結案。改編自芥川龍之介的中文文字遊戲。">
 <meta property="og:title" content="藪之中"><meta property="og:description" content="平安時代，一樁竹林命案。你是檢非違使，限三日結案。"><meta property="og:type" content="website"><meta property="og:locale" content="zh_TW">
-<meta name="theme-color" content="#12303f">
+<meta name="theme-color" content="#0c2426">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC&family=Noto+Serif+TC:wght@400;600;900&display=swap">
 <style>
 :root{color-scheme:light;--ai:#1d4560;--deep:#12303f;--pale:#c9dbe2;--paper:#f3f4ee;--ink:#18242b;--soft:#5b6a70;--shu:#cf3a1f}
@@ -89,6 +89,11 @@ s{color:var(--soft);text-decoration-thickness:2px;margin-right:.3em}
 .seal{writing-mode:horizontal-tb;position:absolute;left:20px;bottom:22px;width:108px;height:108px;border:6px solid var(--shu);color:var(--shu);display:grid;grid-template-columns:1fr 1fr;place-items:center;font:900 38px/1 "Noto Serif TC",serif;direction:rtl;mix-blend-mode:multiply;transform:rotate(-3deg)}
 .seal.hit{animation:hit .35s cubic-bezier(.2,.9,.3,1) both}@keyframes hit{from{transform:scale(1.8) rotate(-3deg);opacity:0}}
 .res{margin-left:150px}
+#title{background:#0c2426}#title svg{height:100%}#title .act{background:#0c2426}
+#slip{position:absolute;right:max(8vw,28px);top:max(6vh,34px);background:var(--paper);color:#13262b;padding:20px 14px 18px;display:grid;grid-template:1fr auto/auto auto;justify-items:center;gap:10px 12px;box-shadow:0 0 0 5px var(--paper),0 0 0 6px #13262b,0 0 0 11px var(--paper),8px 14px 26px 6px rgba(6,20,22,.45)}
+#slip h1{position:static;font-size:min(19vw,10.5vh,92px);line-height:1.08;letter-spacing:.03em;color:inherit;grid-area:1/2/3/3}#slip .by{position:static;font-size:15px;line-height:1.2;letter-spacing:.08em;color:inherit;padding-top:6px}
+#slip i{font:900 17px/1.05 "Noto Serif TC",serif;color:var(--shu);border:3px solid var(--shu);padding:5px 4px;writing-mode:vertical-rl}
+#cred .kana{font-size:46px;font-weight:900;margin:.9em 0 0;line-height:1.5}#cred rt{font-size:15px;font-weight:400;letter-spacing:.42em;color:var(--pale)}
 #beat{height:100%;min-height:300px;display:grid;place-items:center;background:#0b161d;padding:24px}#beat p{font-size:clamp(32px,9vw,54px);line-height:1.5;font-weight:900;margin:0;opacity:0;animation:beat .5s cubic-bezier(.2,.9,.3,1) both}
 @keyframes beat{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:none}}
 #cred{position:relative;height:100%;overflow:hidden;background:#0b161d;text-align:center}#cred>div{position:absolute;inset:0 0 auto;will-change:transform}#cred h2{font-size:44px;margin:0 0 1.4em;font-weight:900}#cred h4{font-size:19px;margin:2.6em 0 .4em}#cred p{margin:0 0 1em;line-height:1.7}#cred b{display:block;font-weight:400;font-size:15px;color:var(--pale)}#cred .end{margin:4em 0;font-size:24px;font-weight:600}
@@ -108,7 +113,7 @@ s{color:var(--soft);text-decoration-thickness:2px;margin-right:.3em}
  <main id="main"><div id="log" aria-live="polite"></div></main>
  <footer id="bar"><div id="ctl"></div></footer>
 </div>
-<section id="title"><div id="tpic"></div><h1>藪之中</h1><p class="by">芥川龍之介　原作</p>
+<section id="title"><div id="tpic"></div><div id="slip"><h1>藪之中</h1><p class="by">芥川龍之介　原作</p><i aria-hidden="true">確定</i></div>
  <div class="act"><div><button id="start">升堂</button><button id="cont" hidden>續審</button><small>試玩版，建議開聲音。含死亡、暴力與性暴力情節。<br>配樂取樣：FluidR3 GM（CC BY 3.0）。音效：Kenney（CC0）。</small></div></div></section>
 <section id="file" role="dialog" aria-label="卷宗" hidden><div class="hand"></div></section>
 <script>
@@ -343,7 +348,7 @@ const stamp=s=>{s.hidden=false;s.classList.add('hit');fx('stamp',1);buzz([90]);k
 const card=k=>`<div class="fin hand"><h3>武弘之死</h3><h2>${CAUSE[J[k].v]}</h2><h3>他們的下場</h3>${J[k].c.map(t=>`<p>${t}</p>`).join('')}</div>`;
 
 /* ============ 片尾 ============ */
-const CRED=k=>`<div id="cred"><div><h2>藪之中</h2><p><b>原作</b>芥川龍之介</p><p><b>配樂取樣</b>FluidR3 GM</p><p><b>音效</b>Kenney</p><h4>山科竹林男屍一案</h4><p>${CAUSE[J[k].v]}</p>${k==='w1'?'<p class="end">感謝遊玩</p>':'<p style="margin-top:3em">直到今天，日本人還把真相不明的事，<br>叫做「藪之中」。</p><p class="end">感謝遊玩</p>'}</div></div>`;
+const CRED=k=>`<div id="cred"><div><h2>藪之中</h2><p><b>原作</b>芥川龍之介</p><p><b>配樂取樣</b>FluidR3 GM</p><p><b>音效</b>Kenney</p><h4>山科竹林男屍一案</h4><p>${CAUSE[J[k].v]}</p>${k==='w1'?'<p class="end">感謝遊玩</p>':'<p style="margin-top:3em">直到今天，日本人還把真相不明的事，叫做</p><p class="kana" lang="ja"><ruby>藪の中<rt>ヤブノナカ</rt></ruby></p><p class="end">感謝遊玩</p>'}</div></div>`;
 function roll(k,done){stage('',null);tune('day');clear();log.style.cssText='max-width:none;padding:0;height:100%';log.innerHTML=CRED(k);ctl('');$('bar').hidden=true;
  const box=$('cred').firstChild,H=$('cred').clientHeight,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,goal=box.querySelector('.end').offsetTop-H*.42;let t0;
  const from=-H*.62,dur=calm?0:(goal-from)/(k==='w1'?115:58)*1000;
@@ -406,7 +411,18 @@ function again(sc){const S=SC[sc];clear();fx('open',.6);stage(S.name,S.sky,perso
 /* ============ 封面 ============ */
 function fresh(keep){D={step:'',asked:[],done:[],late:[],ends:[],on:1};save()}
 function home(){stage('',null);tune('day');$('title').hidden=false;const go=!!D.step;$('cont').hidden=!go;$('cont').textContent=D.full?'卷宗室':'續審';$('start').textContent=D.full?'從頭再審':'升堂';delete $('start').dataset.y}
-$('tpic').innerHTML=court('dawn','',1);
+/* 封面的竹林：三層，遠的淡、近的深 */
+function grove(){let z=11;const R=(a,b)=>a+(z=z*16807%2147483647)/2147483647*(b-a);
+ const stalk=(x,w,c,l,n,lean)=>{let y=R(-60,0),s=`<g transform="rotate(${lean} ${x} 760)"><rect x="${x-w/2}" y="-80" width="${w}" height="900" fill="${c}"/><rect x="${x-w/2}" y="-80" width="${w*.26}" height="900" fill="${l}"/>`;while(y<760){s+=`<path d="M${x-w/2-w*.07} ${y}h${w*1.14}" stroke="${n}" stroke-width="${Math.max(1.5,w*.12)}"/>`;y+=R(74,112)}return s+'</g>'};
+ const leaf=(x,y,k,c)=>[-64,-28,8,42,78].map(r=>`<path d="M0 0Q${5*k} ${17*k} 0 ${44*k}Q${-5*k} ${17*k} 0 0" fill="${c}" transform="translate(${x} ${y}) rotate(${r+R(-9,9)})"/>`).join('');
+ const row=(m,w,c,l,n)=>m.map(x=>stalk(x,R(w*.85,w*1.15),c,l,n,R(-1.6,1.6))).join('');
+ return `<svg viewBox="0 0 390 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="mo" cx=".3" cy=".34" r=".85"><stop stop-color="#dbe6d6"/><stop offset=".34" stop-color="#8fb3a8"/><stop offset="1" stop-color="#1c4a4d"/></radialGradient><linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#0c2426" stop-opacity="0"/><stop offset="1" stop-color="#0c2426"/></linearGradient></defs>
+ <rect x="-600" y="-100" width="1600" height="1000" fill="url(#mo)"/>
+ ${row([-250,-190,-120,-60,8,46,88,118,152,196,232,268,306,350,398,450,520,600],8,'#6f9c93','#8db5aa','#55857d')}
+ ${row([-220,-140,-40,28,74,172,214,290,338,420,490,570],15,'#3c6f64','#578a7b','#28564d')}${leaf(60,92,1,'#3c6f64')}${leaf(196,40,1.1,'#3c6f64')}${leaf(120,196,.8,'#4d8073')}
+ ${row([-170,-10,134,322,408,540],30,'#143a38','#1f5049','#0b2628')}${leaf(20,20,1.9,'#143a38')}${leaf(150,128,1.5,'#143a38')}${leaf(-6,250,1.6,'#143a38')}${leaf(300,-6,1.9,'#143a38')}${leaf(372,300,1.5,'#143a38')}
+ <rect x="-600" y="-100" width="1600" height="1000" fill="url(#dk)"/></svg>`}
+$('tpic').innerHTML=grove();
 $('start').onclick=e=>{const b=$('start');if(D.step&&!b.dataset.y){b.dataset.y=1;b.textContent='目前的進度會消失。再按一次';return}fresh();$('title').hidden=true;step('wood')};
 $('cont').onclick=()=>{$('title').hidden=true;step(STEPS[D.step]?D.step:'wood')};
 home();
